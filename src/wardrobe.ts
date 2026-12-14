@@ -1,6 +1,7 @@
 import { ItemView, WorkspaceLeaf, TFile, Notice, normalizePath, setIcon } from "obsidian";
 import { buildOutfitNote, DEFAULT_OUTFIT_TEMPLATE } from "./outfitNote";
 import { renderLayerControls } from "./layerControls";
+import { rowPicks, toggleKept } from "./picks";
 import { outfitFolder, ensureOutfitFolder } from "./folders";
 import type WardrobePlugin from "./main";
 
@@ -11,9 +12,13 @@ function text(value: unknown): string {
 }
 function clean(value: string): string { return value.replace(/[[\]]/g, "").split("|")[0]!.trim(); }
 interface Item { file: TFile; image: TFile | null; row: string; }
+const itemKey = (item: Item): string => item.file.path;
 
 export class WardrobeView extends ItemView {
+	/** The centred piece in each row. */
 	private selected = new Map<string, Item>();
+	/** Extra pieces kept in each row with the add button, in the order they were added. */
+	private kept = new Map<string, Item[]>();
 	private items: Item[] = [];
 	private title = "";
 	private notes = "";
@@ -41,6 +46,10 @@ export class WardrobeView extends ItemView {
 		for (const [row, item] of this.selected) {
 			const current = this.items.find(i => i.file.path === item.file.path && i.row === row);
 			if (current) this.selected.set(row, current); else this.selected.delete(row);
+		}
+		for (const [row, items] of this.kept) {
+			const current = items.map(item => this.items.find(i => i.file.path === item.file.path && i.row === row)).filter((item): item is Item => !!item);
+			if (current.length) this.kept.set(row, current); else this.kept.delete(row);
 		}
 		this.render();
 	}
@@ -147,18 +156,63 @@ export class WardrobeView extends ItemView {
 		const rowHeading = section.createDiv({ cls: "wardrobe-row-heading" });
 		rowHeading.createEl("h4", { text: row });
 		renderLayerControls(rowHeading, section, row, this.rows, rows => { void this.updateRows(rows); });
-		const selection = rowHeading.createSpan({ cls: "wardrobe-row-selection", text: "None" });
+		const picksLine = rowHeading.createDiv({ cls: "wardrobe-row-picks" });
+		const selection = picksLine.createDiv({ cls: "wardrobe-row-selection" });
+		const keep = picksLine.createEl("button", { cls: "wardrobe-keep" });
 		const strip = section.createDiv({ cls: "wardrobe-carousel" });
 		strip.setAttribute("aria-label", row);
 		const choices: (Item | null)[] = [null, ...this.items.filter(i => i.row === row)];
 		const cards: HTMLButtonElement[] = [];
 		let active = Math.max(0, choices.findIndex(i => i?.file.path === this.selected.get(row)?.file.path));
+		const kept = (): Item[] => this.kept.get(row) ?? [];
+		const isKept = (item: Item | null | undefined): boolean => !!item && kept().some(entry => itemKey(entry) === itemKey(item));
+		const setKept = (items: Item[]): void => { if (items.length) this.kept.set(row, items); else this.kept.delete(row); sync(); };
+		// Show every pick in the row: kept pieces can be removed here without swiping back to them.
+		const sync = (): void => {
+			const centred = choices[active] ?? null;
+			selection.empty();
+			const picks = rowPicks(kept(), centred, itemKey);
+			if (!picks.length) selection.createSpan({ text: "None" });
+			for (const pick of picks) {
+				const chip = selection.createSpan({ cls: "wardrobe-pick" });
+				chip.createSpan({ text: pick.file.basename });
+				if (!isKept(pick)) continue;
+				chip.addClass("is-kept");
+				const remove = chip.createEl("button", { cls: "wardrobe-pick-remove", attr: { "aria-label": `Remove ${pick.file.basename} from ${row}`, title: "Remove" } });
+				setIcon(remove, "x");
+				remove.onclick = () => setKept(toggleKept(kept(), pick, itemKey));
+			}
+			const keptNow = isKept(centred);
+			keep.empty();
+			setIcon(keep.createSpan({ cls: "wardrobe-keep-icon" }), keptNow ? "check" : "plus");
+			keep.createSpan({ text: keptNow ? "Added" : "Add another" });
+			keep.disabled = !centred;
+			keep.setAttribute("aria-pressed", String(keptNow));
+			keep.setAttribute("aria-label", !centred ? `Centre a piece to add more to ${row}` : keptNow ? `Remove ${centred.file.basename} from ${row}` : `Keep ${centred.file.basename} and pick another ${row} piece`);
+			cards.forEach((card, i) => card.toggleClass("is-kept", isKept(choices[i])));
+		};
+		keep.onclick = () => { const centred = choices[active]; if (centred) setKept(toggleKept(kept(), centred, itemKey)); };
 		const choose = (index: number): void => {
 			active = index; const item = choices[index];
-			selection.textContent = item?.file.basename ?? "None";
 			if (item) this.selected.set(row, item); else this.selected.delete(row);
-			cards.forEach((card, i) => { card.toggleClass("is-selected", i === index); card.setAttribute("aria-pressed", String(i === index)); });
+			sync();
+			cards.forEach((card, i) => {
+				card.toggleClass("is-selected", i === index); card.setAttribute("aria-pressed", String(i === index));
+				const piece = choices[i];
+				if (i === index && piece) card.setAttribute("title", `Open ${piece.file.basename}`); else card.removeAttribute("title");
+			});
 		};
+		const centre = (index: number): void => {
+			const card = cards[index]; if (!card) return;
+			choose(index);
+			strip.scrollTo({ left: card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2, behavior: strip.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+		};
+		// A swipe or drag across the row must not count as a tap on the piece under the finger.
+		let start: { x: number; y: number } | null = null, swiped = false;
+		strip.onpointerdown = event => { start = { x: event.clientX, y: event.clientY }; swiped = false; };
+		strip.onpointermove = event => { if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) swiped = true; };
+		strip.onpointercancel = () => { start = null; swiped = true; };
+		strip.onpointerup = () => { start = null; };
 		choices.forEach((item, index) => {
 			const card = strip.createEl("button", { cls: "wardrobe-card" }); cards.push(card);
 			if (item?.image) {
@@ -167,10 +221,16 @@ export class WardrobeView extends ItemView {
 			}
 			if (!item?.image) { const placeholder = card.createSpan({ cls: "wardrobe-placeholder" }); setIcon(placeholder, item ? "image-off" : "minus"); }
 			card.createSpan( { text: item?.file.basename ?? "None" });
-			card.onclick = () => { choose(index); strip.scrollTo({ left: card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2, behavior: strip.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+			card.onclick = event => {
+				const wasSwipe = swiped; swiped = false;
+				if (wasSwipe && event.detail !== 0) return; // keyboard clicks (detail 0) are never swipes
+				// Tapping the centred piece opens its note; tapping any other piece centres it first.
+				if (index === active && item) { void this.app.workspace.getLeaf("tab").openFile(item.file); return; }
+				centre(index);
+			};
 			card.onkeydown = event => {
 				if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-				event.preventDefault(); const next = cards[Math.max(0, Math.min(cards.length - 1, active + (event.key === "ArrowRight" ? 1 : -1)))]; next?.focus({ preventScroll: true }); next?.click();
+				event.preventDefault(); const next = Math.max(0, Math.min(cards.length - 1, active + (event.key === "ArrowRight" ? 1 : -1))); cards[next]?.focus({ preventScroll: true }); centre(next);
 			};
 		});
 		choose(active);
@@ -194,12 +254,12 @@ export class WardrobeView extends ItemView {
 			
 			const title = this.title.trim();
 			if (!title || /[\\/:*?"<>|#[\]\r\n]/.test(title) || title === "." || title === "..") { new Notice("Enter an outfit name without filename punctuation."); return; }
-			if (!this.selected.size) { new Notice("Choose at least one clothing item."); return; }
+			const items = this.rows.flatMap(row => rowPicks(this.kept.get(row) ?? [], this.selected.get(row), itemKey));
+			if (!items.length) { new Notice("Choose at least one clothing item."); return; }
 			const folder = outfitFolder(this.plugin.settings.outfitFolder);
 			await ensureOutfitFolder(this.app.vault, folder);
 			const path = normalizePath(`${folder ? folder + "/" : ""}${title}.md`);
 			if (this.app.vault.getAbstractFileByPath(path)) { new Notice("An outfit with that name already exists. Choose another name."); return; }
-			const items = this.rows.map(row => this.selected.get(row)).filter((item): item is Item => !!item);
 			if (items.some(item => !item.image)) { new Notice("A selected piece has no valid image. Fix the configured image property before saving."); return; }
 			let template = DEFAULT_OUTFIT_TEMPLATE;
 			if (this.templatePath) {

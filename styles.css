@@ -91,3 +91,23 @@ body.is-mobile .wardrobe-layer-button { width: 44px; height: 44px; }
  .wardrobe-layer-button { min-width: 44px; min-height: 44px; }
  .wardrobe-new-layer input { width: 100%; flex-basis: 100%; font-size: 16px; }
 }
+
+/* The centred piece opens its clothing note when tapped. */
+.wardrobe-view button.wardrobe-card.is-selected[title] { cursor: pointer; }
+
+/* A row can hold several picks: "Add another" keeps the centred piece so you can swipe to the next. */
+.wardrobe-row-picks { display: flex; align-items: center; gap: 8px; flex-basis: 100%; min-width: 0; }
+.wardrobe-row-picks .wardrobe-row-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 0; white-space: normal; min-width: 0; max-width: none; }
+.wardrobe-pick { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 2px 10px; border-radius: 999px; background: var(--background-secondary); color: var(--text-normal); }
+.wardrobe-pick > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wardrobe-pick.is-kept { padding-right: 2px; background: var(--background-modifier-hover); }
+.wardrobe-view .wardrobe-pick-remove { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; box-shadow: none; background: transparent; color: var(--text-muted); }
+.wardrobe-view .wardrobe-pick-remove svg { width: 14px; height: 14px; }
+.wardrobe-view button.wardrobe-keep { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 36px; font-size: var(--font-smallest); }
+.wardrobe-view button.wardrobe-keep[aria-pressed="true"] { color: var(--text-accent); }
+.wardrobe-keep-icon { display: inline-flex; }
+.wardrobe-keep-icon svg { width: 14px; height: 14px; }
+.wardrobe-view button.wardrobe-card { position: relative; }
+.wardrobe-view button.wardrobe-card.is-kept::after { content: "\2713"; position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--interactive-accent); color: var(--text-on-accent); font-size: 12px; line-height: 1; }
+body.is-mobile .wardrobe-view button.wardrobe-keep { min-height: 44px; }
+body.is-mobile .wardrobe-view .wardrobe-pick-remove { width: 32px; height: 32px; margin: -4px -2px -4px 0; }

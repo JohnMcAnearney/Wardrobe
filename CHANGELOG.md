@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Pick more than one piece per row: **Add another** keeps the centred piece so you can swipe to the next, and kept pieces can be removed from the chips above the row.
+
 ## 1.0.0
 
 Initial release of Wardrobe.
