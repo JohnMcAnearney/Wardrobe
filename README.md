@@ -55,7 +55,9 @@ Select **Refresh** after changing settings or editing notes, images or templates
 
 ## Saving outfits
 
-Centre a piece for it to be selected. Tap or click the centred piece to open its clothing note in a new tab; tapping any other piece centres it first, and swiping along a row never opens a note. Choose **None** to skip a row. Select at least one piece and enter a unique outfit name, which becomes the filename in the configured outfit destination folder (`Outfits` by default). Existing notes are not overwritten.
+Centre a piece for it to be selected. Tap or click the centred piece to open its clothing note in a new tab; tapping any other piece centres it first, and swiping along a row never opens a note. Choose **None** to skip a row.
+
+A row can hold more than one piece, for example a hat, a watch and a scarf in an accessories row. Centre a piece and select **Add another** to keep it, then swipe to the next one. Kept pieces show a tick in the row and appear as chips above it, followed by whichever piece is centred. Select the × on a chip, or **Added** while that piece is centred, to drop it. Swipe to **None** if you only want the kept pieces. In the saved note, a row's kept pieces come first in the order you added them, then the centred piece. Select at least one piece and enter a unique outfit name, which becomes the filename in the configured outfit destination folder (`Outfits` by default). Existing notes are not overwritten.
 
 Choose the default clothing template or a Markdown template from your configured template folder. Use the default template as a guide to what I use. 
 
