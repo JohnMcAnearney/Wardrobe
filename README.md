@@ -55,7 +55,7 @@ Select **Refresh** after changing settings or editing notes, images or templates
 
 ## Saving outfits
 
-Centre a piece for it to be selected. Choose **None** to skip a row. Select at least one piece and enter a unique outfit name, which becomes the filename in the configured outfit destination folder (`Outfits` by default). Existing notes are not overwritten.
+Centre a piece for it to be selected. Tap or click the centred piece to open its clothing note in a new tab; tapping any other piece centres it first, and swiping along a row never opens a note. Choose **None** to skip a row. Select at least one piece and enter a unique outfit name, which becomes the filename in the configured outfit destination folder (`Outfits` by default). Existing notes are not overwritten.
 
 Choose the default clothing template or a Markdown template from your configured template folder. Use the default template as a guide to what I use. 
 

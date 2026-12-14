@@ -157,8 +157,23 @@ export class WardrobeView extends ItemView {
 			active = index; const item = choices[index];
 			selection.textContent = item?.file.basename ?? "None";
 			if (item) this.selected.set(row, item); else this.selected.delete(row);
-			cards.forEach((card, i) => { card.toggleClass("is-selected", i === index); card.setAttribute("aria-pressed", String(i === index)); });
+			cards.forEach((card, i) => {
+				card.toggleClass("is-selected", i === index); card.setAttribute("aria-pressed", String(i === index));
+				const piece = choices[i];
+				if (i === index && piece) card.setAttribute("title", `Open ${piece.file.basename}`); else card.removeAttribute("title");
+			});
 		};
+		const centre = (index: number): void => {
+			const card = cards[index]; if (!card) return;
+			choose(index);
+			strip.scrollTo({ left: card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2, behavior: strip.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+		};
+		// A swipe or drag across the row must not count as a tap on the piece under the finger.
+		let start: { x: number; y: number } | null = null, swiped = false;
+		strip.onpointerdown = event => { start = { x: event.clientX, y: event.clientY }; swiped = false; };
+		strip.onpointermove = event => { if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) swiped = true; };
+		strip.onpointercancel = () => { start = null; swiped = true; };
+		strip.onpointerup = () => { start = null; };
 		choices.forEach((item, index) => {
 			const card = strip.createEl("button", { cls: "wardrobe-card" }); cards.push(card);
 			if (item?.image) {
@@ -167,10 +182,16 @@ export class WardrobeView extends ItemView {
 			}
 			if (!item?.image) { const placeholder = card.createSpan({ cls: "wardrobe-placeholder" }); setIcon(placeholder, item ? "image-off" : "minus"); }
 			card.createSpan( { text: item?.file.basename ?? "None" });
-			card.onclick = () => { choose(index); strip.scrollTo({ left: card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2, behavior: strip.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+			card.onclick = event => {
+				const wasSwipe = swiped; swiped = false;
+				if (wasSwipe && event.detail !== 0) return; // keyboard clicks (detail 0) are never swipes
+				// Tapping the centred piece opens its note; tapping any other piece centres it first.
+				if (index === active && item) { void this.app.workspace.getLeaf("tab").openFile(item.file); return; }
+				centre(index);
+			};
 			card.onkeydown = event => {
 				if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-				event.preventDefault(); const next = cards[Math.max(0, Math.min(cards.length - 1, active + (event.key === "ArrowRight" ? 1 : -1)))]; next?.focus({ preventScroll: true }); next?.click();
+				event.preventDefault(); const next = Math.max(0, Math.min(cards.length - 1, active + (event.key === "ArrowRight" ? 1 : -1))); cards[next]?.focus({ preventScroll: true }); centre(next);
 			};
 		});
 		choose(active);

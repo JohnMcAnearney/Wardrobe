@@ -91,3 +91,6 @@ body.is-mobile .wardrobe-layer-button { width: 44px; height: 44px; }
  .wardrobe-layer-button { min-width: 44px; min-height: 44px; }
  .wardrobe-new-layer input { width: 100%; flex-basis: 100%; font-size: 16px; }
 }
+
+/* The centred piece opens its clothing note when tapped. */
+.wardrobe-view button.wardrobe-card.is-selected[title] { cursor: pointer; }
