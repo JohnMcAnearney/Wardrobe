@@ -11,14 +11,14 @@
 **Wardrobe turns your clothing notes into a swipeable outfit builder.** Give each piece of clothing a note with a photo, then swipe through your hats, jackets, tops, trousers and shoes to put an outfit together. Save it, and you get a Markdown note with the pictures in order, ready to link, tag or plan around.
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="Swiping through rows, keeping two accessories, naming the outfit and saving it" width="800">
+  <img src="docs/images/demo.gif" alt="Swiping through rows, keeping a scarf and a cap, naming the outfit and saving it" width="800">
 </p>
 
 ## Why Wardrobe ✨
 
 - 👕 **Your notes, your rules.** It reads the front matter you already use. Pick which properties hold the image, the category and the type.
 - 🎠 **Swipe to choose.** Every layer is a snapping carousel. The centred piece is your pick, and tapping it opens its note.
-- ➕ **More than one per row.** Keep a watch *and* a scarf with **Add another**.
+- ➕ **More than one per row.** Keep a scarf *and* a cap with **Add another**.
 - 🧱 **Your own layers.** Add rows like Socks or Accessories, then drag or nudge them into the order you dress in.
 - 📝 **Outfits as notes.** Each outfit saves as Markdown with image embeds, using the default layout or your own template.
 - 🧹 **Quick tidy up.** Pieces with no type get gathered in one place so you can sort them into rows in a click.
@@ -26,7 +26,7 @@
 - 🔒 **Private.** Everything stays in your vault. No accounts, no network requests, no AI service.
 
 <p align="center">
-  <img src="docs/images/desktop-dark.png" alt="The Wardrobe view on desktop in the dark theme, with a beanie and field jacket picked" width="68%">
+  <img src="docs/images/desktop-dark.png" alt="The Wardrobe view on desktop in the dark theme, with a wax jacket and navy jumper picked" width="68%">
   &nbsp;
   <img src="docs/images/mobile-light.png" alt="The Wardrobe view on a phone in the light theme" width="24%">
 </p>
@@ -59,7 +59,7 @@ The image must exist in your vault. Use its full vault path if two images share 
 ### More than one piece in a row
 
 <p align="center">
-  <img src="docs/images/multi-pick.png" alt="An Accessories row with a kept watch, shown with a tick and a removable chip, and a scarf centred" width="720">
+  <img src="docs/images/multi-pick.png" alt="An Accessories row with a kept scarf, shown with a tick and a removable chip, and a cap centred" width="720">
 </p>
 
 Centre a piece and select **Add another** to keep it, then swipe to the next one. Kept pieces get a tick, and every pick in the row shows as a chip above it. To drop a kept piece, select the × on its chip, or select **Added** while it is centred. Swipe to **None** if you only want the kept pieces.
@@ -68,7 +68,7 @@ In the saved note, a row's kept pieces come first in the order you added them, f
 
 ### Layers
 
-The default rows are **Hats, Jackets, Tops, Trousers and Shoes**. Use **Add layer** at the bottom of **Build your outfit** to add more, such as Socks or Accessories.
+The default rows are **Hats, Jackets, Tops, Trousers and Shoes**. Use **Add layer** at the bottom of **Build your outfit** to add more, such as Socks or Accessories. You can also replace them entirely: the screenshots above use Outer, Mid, Base, Lower, Footwear and Accessories.
 
 - Reorder rows by dragging the handle (desktop) or with the up and down buttons (everywhere, including the keyboard).
 - The order is remembered, and it is also the order the pictures appear in your saved outfit.
@@ -97,11 +97,11 @@ created: 2026-12-14
 
 ## Pieces
 
-![[Assets/navy-rib-beanie.png]]
+![[Attachments/Navy-Wax-Barbour-Jacket.png]]
 
-![[Assets/olive-field-jacket.png]]
+![[Attachments/Cos-Navy-Jumper-Regular_Fit.png]]
 
-![[Assets/steel-field-watch.png]]
+![[Attachments/Navy-Grey-Blue-Plaid_Wool-Scarf.png]]
 
 ## Notes
 
@@ -141,6 +141,6 @@ Wardrobe runs entirely inside your vault. It makes no network requests and needs
 
 Requires Obsidian 1.7.2 or later, on desktop and mobile.
 
-<sub>The screenshots use sample clothing illustrations, not real photos.</sub>
+<sub>The screenshots show real pieces from the author's own wardrobe.</sub>
 
 Licensed under [GPL-3.0-only](LICENSE).
