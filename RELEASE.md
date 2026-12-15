@@ -4,7 +4,7 @@
 
 - Display name: Wardrobe
 - Stable plugin ID and installation folder: wardrobe
-- Version/tag: 1.0.0 (no v prefix)
+- Version/tag: 1.1.0 (no v prefix)
 - Minimum Obsidian version: 1.7.2 (the async revealLeaf API)
 - Licence: GPL-3.0-only
 
@@ -32,9 +32,9 @@ The repository must belong to the GitHub account or organisation used for submis
 
 ## GitHub release
 
-Commit the source and push tag `1.0.0`. The included workflow validates the project and creates a **draft** release with main.js, manifest.json and styles.css attached separately. Review and publish the draft after completing the manual checks above.
+Commit the source and push tag `1.1.0`. The included workflow validates the project and creates a **draft** release with main.js, manifest.json and styles.css attached separately. Review and publish the draft after completing the manual checks above.
 
-Alternatively, run `npm run release:prepare`, create a release tagged `1.0.0` manually, and attach the three files from `dist/1.0.0/`. SHA256SUMS is provided for local integrity checks. The built-in GitHub source archives alone are insufficient.
+Alternatively, run `npm run release:prepare`, create a release tagged `1.1.0` manually, and attach the three files from `dist/1.1.0/`. SHA256SUMS is provided for local integrity checks. The built-in GitHub source archives alone are insufficient.
 
 ## Submit to Obsidian
 

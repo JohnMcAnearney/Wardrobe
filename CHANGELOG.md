@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Pick more than one piece per row: **Add another** keeps the centred piece so you can swipe to the next, and kept pieces can be removed from the chips above the row.
 - Every piece that will be saved now shows a tick, including the centred one, not only the kept pieces.
