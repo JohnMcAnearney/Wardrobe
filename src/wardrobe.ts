@@ -189,7 +189,11 @@ export class WardrobeView extends ItemView {
 			keep.disabled = !centred;
 			keep.setAttribute("aria-pressed", String(keptNow));
 			keep.setAttribute("aria-label", !centred ? `Centre a piece to add more to ${row}` : keptNow ? `Remove ${centred.file.basename} from ${row}` : `Keep ${centred.file.basename} and pick another ${row} piece`);
-			cards.forEach((card, i) => card.toggleClass("is-kept", isKept(choices[i])));
+			// Tick every piece that will be saved: the kept ones and the centred one.
+			cards.forEach((card, i) => {
+				card.toggleClass("is-kept", isKept(choices[i]));
+				card.toggleClass("is-picked", isKept(choices[i]) || (i === active && !!choices[i]));
+			});
 		};
 		keep.onclick = () => { const centred = choices[active]; if (centred) setKept(toggleKept(kept(), centred, itemKey)); };
 		const choose = (index: number): void => {

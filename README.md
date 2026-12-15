@@ -59,10 +59,10 @@ The image must exist in your vault. Use its full vault path if two images share 
 ### More than one piece in a row
 
 <p align="center">
-  <img src="docs/images/multi-pick.png" alt="An Accessories row with a kept scarf, shown with a tick and a removable chip, and a cap centred" width="720">
+  <img src="docs/images/multi-pick.png" alt="An Accessories row with a kept scarf and a centred cap, both ticked, shown as chips above the row" width="720">
 </p>
 
-Centre a piece and select **Add another** to keep it, then swipe to the next one. Kept pieces get a tick, and every pick in the row shows as a chip above it. To drop a kept piece, select the × on its chip, or select **Added** while it is centred. Swipe to **None** if you only want the kept pieces.
+Centre a piece and select **Add another** to keep it, then swipe to the next one. Every piece that will be saved gets a tick, both the kept ones and the centred one, and each also shows as a chip above the row. To drop a kept piece, select the × on its chip, or select **Added** while it is centred. Swipe to **None** if you only want the kept pieces.
 
 In the saved note, a row's kept pieces come first in the order you added them, followed by the centred piece.
 

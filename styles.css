@@ -108,6 +108,6 @@ body.is-mobile .wardrobe-layer-button { width: 44px; height: 44px; }
 .wardrobe-keep-icon { display: inline-flex; }
 .wardrobe-keep-icon svg { width: 14px; height: 14px; }
 .wardrobe-view button.wardrobe-card { position: relative; }
-.wardrobe-view button.wardrobe-card.is-kept::after { content: "\2713"; position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--interactive-accent); color: var(--text-on-accent); font-size: 12px; line-height: 1; }
+.wardrobe-view button.wardrobe-card.is-picked::after { content: "\2713"; position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--interactive-accent); color: var(--text-on-accent); font-size: 12px; line-height: 1; }
 body.is-mobile .wardrobe-view button.wardrobe-keep { min-height: 44px; }
 body.is-mobile .wardrobe-view .wardrobe-pick-remove { width: 32px; height: 32px; margin: -4px -2px -4px 0; }
