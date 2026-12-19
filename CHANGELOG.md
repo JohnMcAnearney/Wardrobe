@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - Each row has a search box: type part of a piece's name (words in any order, such as `navy shirt`) to show only the matching pieces and centre the first one. Esc clears it, and your picks are kept while you search.
 
