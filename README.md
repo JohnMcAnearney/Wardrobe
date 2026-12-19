@@ -18,6 +18,7 @@
 
 - 👕 **Your notes, your rules.** It reads the front matter you already use. Pick which properties hold the image, the category and the type.
 - 🎠 **Swipe to choose.** Every layer is a snapping carousel. The centred piece is your pick, and tapping it opens its note.
+- 🔎 **Search every row.** Type part of a name to jump straight to a piece.
 - ➕ **More than one per row.** Keep a scarf *and* a cap with **Add another**.
 - 🧱 **Your own layers.** Add rows like Socks or Accessories, then drag or nudge them into the order you dress in.
 - 📝 **Outfits as notes.** Each outfit saves as Markdown with image embeds, using the default layout or your own template.
@@ -54,6 +55,7 @@ The image must exist in your vault. Use its full vault path if two images share 
 - **Swipe or scroll** along a row to centre a piece. The centred piece is your pick for that row.
 - **Tap the centred piece** to open its clothing note in a new tab. Tapping any other piece centres it first, and swiping never opens a note.
 - **Choose None** to leave a row out.
+- **Search a row** to find a piece without scrolling. Type part of its name, such as `navy cord`, and the row shows only the pieces that match, with the first one centred. Clear the box or press Esc to see the whole row again. Your picks stay put while you search.
 - **Keyboard:** focus a piece and use the ← and → arrow keys.
 
 ### More than one piece in a row

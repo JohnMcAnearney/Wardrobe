@@ -3,6 +3,7 @@ import { buildOutfitNote, DEFAULT_OUTFIT_TEMPLATE } from "./outfitNote";
 import { renderLayerControls } from "./layerControls";
 import { rowPicks, toggleKept } from "./picks";
 import { outfitFolder, ensureOutfitFolder } from "./folders";
+import { matchesSearch } from "./search";
 import type WardrobePlugin from "./main";
 
 export const WARDROBE_VIEW = "wardrobe-view";
@@ -20,6 +21,8 @@ export class WardrobeView extends ItemView {
 	/** Extra pieces kept in each row with the add button, in the order they were added. */
 	private kept = new Map<string, Item[]>();
 	private items: Item[] = [];
+	/** What is typed in each row's search box, kept across refreshes. */
+	private searches = new Map<string, string>();
 	private title = "";
 	private notes = "";
 	private templatePath = "";
@@ -159,10 +162,16 @@ export class WardrobeView extends ItemView {
 		const picksLine = rowHeading.createDiv({ cls: "wardrobe-row-picks" });
 		const selection = picksLine.createDiv({ cls: "wardrobe-row-selection" });
 		const keep = picksLine.createEl("button", { cls: "wardrobe-keep" });
+		const searchLine = section.createDiv({ cls: "wardrobe-row-search" });
+		const searchBox = searchLine.createDiv({ cls: "wardrobe-search-box" });
+		setIcon(searchBox.createSpan({ cls: "wardrobe-search-icon" }), "search");
+		const search = searchBox.createEl("input", { type: "search", placeholder: `Search ${row}`, value: this.searches.get(row) ?? "", attr: { "aria-label": `Search ${row}`, enterkeyhint: "search", autocomplete: "off", spellcheck: "false" } });
+		const noMatches = searchLine.createEl("p", { cls: "wardrobe-search-empty", attr: { "aria-live": "polite" } });
 		const strip = section.createDiv({ cls: "wardrobe-carousel" });
 		strip.setAttribute("aria-label", row);
 		const choices: (Item | null)[] = [null, ...this.items.filter(i => i.row === row)];
 		const cards: HTMLButtonElement[] = [];
+		const shown = (index: number): boolean => !cards[index]?.hasClass("is-filtered-out");
 		let active = Math.max(0, choices.findIndex(i => i?.file.path === this.selected.get(row)?.file.path));
 		const kept = (): Item[] => this.kept.get(row) ?? [];
 		const isKept = (item: Item | null | undefined): boolean => !!item && kept().some(entry => itemKey(entry) === itemKey(item));
@@ -234,16 +243,47 @@ export class WardrobeView extends ItemView {
 			};
 			card.onkeydown = event => {
 				if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-				event.preventDefault(); const next = Math.max(0, Math.min(cards.length - 1, active + (event.key === "ArrowRight" ? 1 : -1))); cards[next]?.focus({ preventScroll: true }); centre(next);
+				event.preventDefault();
+				const step = event.key === "ArrowRight" ? 1 : -1;
+				let next = active + step;
+				while (next >= 0 && next < cards.length && !shown(next)) next += step;
+				if (next < 0 || next >= cards.length) return;
+				cards[next]?.focus({ preventScroll: true }); centre(next);
 			};
 		});
 		choose(active);
 		strip.onscroll = () => {
 			const centre = strip.getBoundingClientRect().left + strip.clientWidth / 2;
-			let nearest = 0, distance = Infinity;
-			cards.forEach((card, i) => { const rect = card.getBoundingClientRect(); const d = Math.abs(rect.left + rect.width / 2 - centre); if (d < distance) { distance = d; nearest = i; } });
-			choose(nearest);
+			let nearest = -1, distance = Infinity;
+			cards.forEach((card, i) => { if (!shown(i)) return; const rect = card.getBoundingClientRect(); const d = Math.abs(rect.left + rect.width / 2 - centre); if (d < distance) { distance = d; nearest = i; } });
+			if (nearest >= 0) choose(nearest);
 		};
+		// Searching hides the pieces whose names don't match and centres the first match.
+		// With no matches the row keeps its current pick, so a typo never clears it.
+		const filter = (recentre: boolean): void => {
+			const query = search.value;
+			const searching = query.trim().length > 0;
+			if (searching) this.searches.set(row, query); else this.searches.delete(row);
+			let first = -1;
+			cards.forEach((card, i) => {
+				const piece = choices[i];
+				const match = searching ? !!piece && matchesSearch(piece.file.basename, query) : true;
+				card.toggleClass("is-filtered-out", !match);
+				if (match && piece && first < 0) first = i;
+			});
+			const none = searching && first < 0;
+			strip.toggleClass("is-filtered-out", none);
+			noMatches.setText(none ? `No ${row.toLowerCase()} match “${query.trim()}”.` : "");
+			if (none) return;
+			const target = searching && (recentre || !shown(active)) ? first : active;
+			if (target !== active || recentre) centre(target); else choose(target);
+		};
+		search.oninput = () => filter(true);
+		search.onkeydown = event => {
+			if (event.key === "Escape" && search.value) { event.preventDefault(); event.stopPropagation(); search.value = ""; filter(true); }
+			if (event.key === "Enter") { event.preventDefault(); cards[active]?.focus({ preventScroll: true }); }
+		};
+		if (search.value.trim()) filter(false);
 		const card = cards[active];
 		if (card) {
 			const win = strip.ownerDocument.defaultView;
