@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Each row has a search box: type part of a piece's name (words in any order, such as `navy shirt`) to show only the matching pieces and centre the first one. Esc clears it, and your picks are kept while you search.
+
 ## 1.1.0
 
 - Pick more than one piece per row: **Add another** keeps the centred piece so you can swipe to the next, and kept pieces can be removed from the chips above the row.
