@@ -32,6 +32,27 @@ The repository must belong to the GitHub account or organisation used for submis
 
 ## GitHub release
 
+### One command
+
+Write the changes under a `## Unreleased` heading at the top of CHANGELOG.md, then on an up-to-date `main` run:
+
+```sh
+npm run release -- 1.3.0
+```
+
+The script (`scripts/release.mjs`):
+
+1. Checks the version is three numbers, higher than the current one, and not already tagged locally or on GitHub, and that `main` isn't behind GitHub.
+2. If files other than the release files have uncommitted changes, lists them and asks before going on.
+3. Sets the version in manifest.json, package.json, package-lock.json and versions.json.
+4. Renames `## Unreleased` in CHANGELOG.md to `## 1.3.0`.
+5. Runs `npm run release:prepare` (lint, tests, build, release validation).
+6. Commits `Release 1.3.0`, tags `1.3.0` and pushes the commit and tag together, which starts the draft release workflow.
+
+If a check fails, it stops and puts the version files back. Add `--dry-run` to do everything except commit and push, or `--yes` to skip the uncommitted-changes question. If the version files and changelog already say the new version (bumped by hand), it skips the bump and just checks, tags and pushes.
+
+### By hand
+
 Commit the source and push tag `1.1.0`. The included workflow validates the project and creates a **draft** release with main.js, manifest.json and styles.css attached separately. Review and publish the draft after completing the manual checks above.
 
 Alternatively, run `npm run release:prepare`, create a release tagged `1.1.0` manually, and attach the three files from `dist/1.1.0/`. SHA256SUMS is provided for local integrity checks. The built-in GitHub source archives alone are insufficient.
